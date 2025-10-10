@@ -65,18 +65,23 @@ func ExchangePublicToken(client *plaid.APIClient) http.HandlerFunc {
 			return
 		}
 
-		fmt.Println(resp.GetAccessToken())
+		err2 := json.NewEncoder(w).Encode(resp)
+		if err2 != nil {
+			// If there's an error encoding the JSON, send a server error.
+			http.Error(w, "Error encoding JSON response", http.StatusInternalServerError)
+		}
 	}
 }
 
 func GetAccountBalance(client *plaid.APIClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		accessToken := r.PathValue("accessToken")
+
 		ctx := context.Background()
 
-		request := plaid.NewAccountsBalanceGetRequest("access-sandbox-59473f85-2630-444e-bbfc-17c00f44d58b")
+		request := plaid.NewAccountsBalanceGetRequest(accessToken)
 
 		resp, _, err := client.PlaidApi.AccountsBalanceGet(ctx).AccountsBalanceGetRequest(*request).Execute()
-		fmt.Println(resp)
 		if err != nil {
 			http.Error(w, "Failed to get account balance: "+err.Error(), http.StatusInternalServerError)
 			return
@@ -84,7 +89,6 @@ func GetAccountBalance(client *plaid.APIClient) http.HandlerFunc {
 
 		err2 := json.NewEncoder(w).Encode(resp)
 		if err2 != nil {
-			// If there's an error encoding the JSON, send a server error.
 			http.Error(w, "Error encoding JSON response", http.StatusInternalServerError)
 		}
 	}

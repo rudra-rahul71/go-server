@@ -30,7 +30,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/init", api.CreateLinkToken(client))
 	mux.HandleFunc("/create/{publicToken}", api.ExchangePublicToken(client))
-	mux.HandleFunc("/balance", api.GetAccountBalance(client))
+	mux.HandleFunc("/balance/{accessToken}", api.GetAccountBalance(client))
 
 	fmt.Println("Server listening on port: 8080")
 	if err := http.ListenAndServe(":8080", loggingMiddleware(mux)); err != nil {
